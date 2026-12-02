@@ -1,5 +1,5 @@
-import Image from "next/image";
 import { Link } from "@/i18n/navigation";
+import { FitImage } from "@/components/site/fit-image";
 import { cn } from "@/lib/utils";
 import { Chip } from "./chip";
 import { PortraitFallback } from "./fallback";
@@ -45,15 +45,7 @@ export function ArtistCard({
     <>
       <div className="absolute inset-0 transition-[filter,scale] duration-500 ease-out group-hover:scale-[1.03] [&_img]:grayscale [&_img]:transition-[filter] [&_img]:duration-500 group-hover:[&_img]:grayscale-0">
         {imageUrl ? (
-          <Image
-            src={imageUrl}
-            alt={imageAlt ?? nameEn}
-            fill
-            sizes={sizes}
-            placeholder={blurDataUrl ? "blur" : "empty"}
-            blurDataURL={blurDataUrl ?? undefined}
-            className="object-cover"
-          />
+          <FitImage src={imageUrl} alt={imageAlt ?? nameEn} sizes={sizes} blurDataUrl={blurDataUrl} />
         ) : (
           <PortraitFallback name={nameEn} corner size="lg" className="pb-[55%]" />
         )}

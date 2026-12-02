@@ -202,7 +202,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
               const logo = settings.media[s.logoId]!;
               const img = (
                 <span className="relative block h-12 w-32 opacity-70 grayscale transition hover:opacity-100 hover:grayscale-0">
-                  <MediaImage media={logo} alt={s.name} sizes="128px" fill className="object-contain" />
+                  <MediaImage media={logo} alt={s.name} sizes="128px" fill plain className="object-contain" />
                 </span>
               );
               return <li key={s.logoId}>{s.url ? <a href={s.url} target="_blank" rel="noopener noreferrer">{img}</a> : img}</li>;
