@@ -79,9 +79,9 @@ export function MobileMenu() {
               role="dialog"
               aria-modal="true"
               aria-label={t("menu")}
-              className="grain fixed inset-0 z-[100] flex flex-col overflow-y-auto bg-bg animate-in fade-in-0 duration-200 lg:hidden"
+              className="grain fixed inset-0 z-[100] flex h-dvh flex-col overflow-x-hidden overflow-y-auto overscroll-contain bg-bg animate-in fade-in-0 duration-200 lg:hidden"
             >
-              <div className="flex h-16 items-center justify-between px-4">
+              <div className="mx-auto flex h-16 w-full max-w-7xl shrink-0 items-center justify-between px-4 sm:px-6">
                 <Link href="/">
                   <Wordmark size="sm" />
                   <span className="sr-only">home</span>
@@ -91,7 +91,7 @@ export function MobileMenu() {
                 </Button>
               </div>
               <TibebStrip height={8} />
-              <nav aria-label={t("mainNav")} className="relative z-10 flex-1 px-6 py-8">
+              <nav aria-label={t("mainNav")} className="relative z-10 flex-1 px-6 py-6 sm:px-10 sm:py-10">
                 <ul className="flex flex-col gap-1">
                   {NAV_ITEMS.map((item, i) => {
                     const active = isActive(pathname, item.href);
@@ -101,7 +101,7 @@ export function MobileMenu() {
                           href={item.href}
                           aria-current={active ? "page" : undefined}
                           className={cn(
-                            "block py-2.5 font-display text-3xl font-bold",
+                            "block py-2 font-display text-2xl font-bold min-[400px]:text-3xl sm:py-2.5 sm:text-4xl",
                             active ? "text-gold" : "text-foreground hover:text-gold",
                           )}
                         >
@@ -115,7 +115,7 @@ export function MobileMenu() {
               <span
                 aria-hidden="true"
                 lang="am"
-                className="pointer-events-none fixed -right-4 -bottom-10 font-ethiopic text-[12rem] leading-none! font-black text-foreground/[0.04]"
+                className="pointer-events-none absolute -right-4 bottom-0 font-ethiopic text-[12rem] leading-none! font-black text-foreground/[0.04]"
               >
                 ፈታ
               </span>

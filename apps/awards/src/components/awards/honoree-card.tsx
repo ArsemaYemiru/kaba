@@ -1,7 +1,7 @@
-import Image from "next/image";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Chip } from "@/components/brand/chip";
 import { Link } from "@/i18n/navigation";
+import { FitImage } from "@/components/site/fit-image";
 import { cn } from "@/lib/utils";
 import type { HonoreeData } from "@/server/queries/awards";
 import { NomineeFallback } from "./work-fallback";
@@ -25,7 +25,7 @@ export async function HonoreeCard({ honoree, genre, sizes = "(min-width: 1280px)
         <div className="relative aspect-[4/5] overflow-hidden">
           <div className="absolute inset-0 transition-transform duration-500 ease-out group-hover:scale-[1.03] [&_img]:grayscale [&_img]:transition-[filter] [&_img]:duration-500 group-hover:[&_img]:grayscale-0">
             {img ? (
-              <Image src={img.url} alt={img.alt || name} fill sizes={sizes} placeholder={img.blurDataUrl ? "blur" : "empty"} blurDataURL={img.blurDataUrl ?? undefined} className="object-cover" />
+              <FitImage src={img.url} alt={img.alt || name} sizes={sizes} blurDataUrl={img.blurDataUrl} />
             ) : (
               <NomineeFallback name={name} type={honoree.artist.isGroup ? "GROUP" : "PERSON"} />
             )}

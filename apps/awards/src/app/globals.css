@@ -195,9 +195,9 @@
 }
 
 @layer utilities {
-  /* Film-grain overlay at ~3% (spec §3.2). Parent must be positioned. */
+  /* Film-grain overlay at ~3% (spec §3.2). The element must be positioned
+     (relative/absolute/fixed): no position here, or it would override `fixed`. */
   .grain {
-    position: relative;
     isolation: isolate;
   }
   .grain::after {
