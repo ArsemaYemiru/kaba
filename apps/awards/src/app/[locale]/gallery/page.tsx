@@ -8,6 +8,9 @@ import { PageHeader } from "@/components/site/section-heading";
 import { Link } from "@/i18n/navigation";
 import { listAlbums } from "@/server/queries/gallery";
 
+/** Renders fully on the server before the first byte, like the [locale] layout (see its note). */
+export const instant = false;
+
 export const metadata: Metadata = {
   title: "Gallery",
   description: "Red carpet, awards night and backstage photos from Feta Awards.",

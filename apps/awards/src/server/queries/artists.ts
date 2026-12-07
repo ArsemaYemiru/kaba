@@ -85,6 +85,30 @@ export async function artistsByIds(ids: string[]) {
   return ids.map((id) => byId.get(id)).filter((r): r is ArtistCardData => !!r);
 }
 
+const spotlightSelect = { ...artistCardSelect, shortBioEn: true, shortBioAm: true } satisfies Prisma.ArtistSelect;
+export type SpotlightArtist = Prisma.ArtistGetPayload<{ select: typeof spotlightSelect }>;
+
+/**
+ * Home page spotlight: the Site Settings picks in order, or else legends then
+ * featured artists. The first one is shown large.
+ */
+export async function spotlightArtists(ids: string[], take = 5): Promise<SpotlightArtist[]> {
+  "use cache";
+  cacheTag(TAGS.artists, TAGS.media);
+  cacheLife("days");
+  if (ids.length) {
+    const rows = await prisma.artist.findMany({ where: { id: { in: ids }, ...published }, select: spotlightSelect });
+    const byId = new Map(rows.map((r) => [r.id, r]));
+    return ids.map((id) => byId.get(id)).filter((r): r is SpotlightArtist => !!r).slice(0, take);
+  }
+  return prisma.artist.findMany({
+    where: { ...published, OR: [{ isLegend: true }, { featured: true }] },
+    select: spotlightSelect,
+    orderBy: [{ isLegend: "desc" }, { sortOrder: "asc" }, { nameEn: "asc" }],
+    take,
+  });
+}
+
 export async function getArtist(slug: string) {
   "use cache";
   cacheTag(TAGS.artists, TAGS.artist(slug), TAGS.media, TAGS.videos, TAGS.editions);

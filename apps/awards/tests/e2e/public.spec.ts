@@ -42,7 +42,7 @@ test("voting and member pages are gone; missing and draft records are real 404s;
 
 test("home: genres, featured honorees, no sample data; no vote or sign-in controls", async ({ page }) => {
   await gotoReady(page, "/");
-  await expect(page.getByRole("heading", { name: "The genres" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Honoring craft across stage & sound" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Featured honorees" })).toBeVisible();
   await expect(page.locator("main").getByText(ONE.name).first()).toBeVisible();
   await expect(page.getByText(/sample/i)).toHaveCount(0);
@@ -164,4 +164,25 @@ test("SEO and security: metadata in <head>, share images, JSON-LD, headers", asy
   expect(h["x-powered-by"]).toBeUndefined();
   const auth = await request.get("/sign-in");
   expect(auth.headers()["content-security-policy"]).toContain("frame-ancestors 'none'");
+});
+
+test("edition page: genres float past the pinned trophy, no overflow, still under reduced motion", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("console", (m) => m.type() === "error" && !m.text().includes("uncached data") && errors.push(m.text()));
+  for (const width of [360, 390, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    await gotoReady(page, `/awards/${year()}`);
+    const scroller = page.locator("section.genre-scroller");
+    await expect(scroller).toHaveAttribute("data-anim", "on");
+    const card = scroller.getByRole("link", { name: new RegExp(FX.genre.name) });
+    await card.evaluate((el) => el.scrollIntoView({ block: "center" })); // fully shown only near the centre
+    await expect.poll(async () => Number(await card.evaluate((el) => getComputedStyle(el).opacity))).toBeGreaterThan(0.9);
+    expect(await horizontalOverflow(page), `${width}px`).toBeLessThanOrEqual(0);
+  }
+  expect(errors).toEqual([]);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await gotoReady(page, `/awards/${year()}`);
+  await expect(page.locator("section.genre-scroller")).not.toHaveAttribute("data-anim", "on");
+  expect(await page.locator("section.genre-scroller [data-genre]").first().evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
 });

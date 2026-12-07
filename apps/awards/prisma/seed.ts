@@ -2,8 +2,8 @@
  * Feta Awards seed (spec §9). Idempotent: rows are created when missing and
  * never overwritten, so staff edits survive a re-run. It creates only what the
  * admin needs to start: the two staff accounts, the welcome post, default site
- * settings and, once, the starter showcase (artists, the 2026 edition, genres,
- * honorees, an album and news; photos are added in the admin). Production
+ * settings and, once, the starter showcase (artists, the 2026 edition, categories,
+ * an album and news; photos are added in the admin). Production
  * refuses default passwords.
  *   pnpm --filter awards db:seed   |   pnpm --filter awards db:reset
  */
@@ -21,7 +21,7 @@ import { slugify } from "../src/lib/slug";
 import am from "../src/messages/am.json";
 import { SiteSettingsSchema, type SiteSettingsData } from "../src/schemas/settings";
 import { ABOUT, FAQ, NEWS, PRIVACY, TERMS } from "./seed/content";
-import { ALBUMS, ARTISTS, EDITION, GENRES, SHOWCASE_NEWS } from "./seed/showcase";
+import { ALBUMS, ARTISTS, CATEGORIES, EDITION, SHOWCASE_NEWS } from "./seed/showcase";
 
 const env = getEnv();
 const PROD = env.NODE_ENV === "production";
@@ -113,7 +113,7 @@ async function seedNews(authorId: string) {
 /* ─────────────────────────── showcase ─────────────────────────── */
 
 /**
- * Starter artists, the 2026 edition, its genres and honorees, a gallery album and
+ * Starter artists, the 2026 edition and its twelve (empty) categories, a gallery album and
  * news (prisma/seed/showcase.ts). Runs once: if any of these artists already
  * exists, staff own the content and nothing is created or recreated, so admin
  * edits and deletions stick. All in one transaction, so a failure leaves nothing half-made.
@@ -156,30 +156,12 @@ async function seedShowcase(authorId: string) {
         (await tx.awardEdition.findUnique({ where: { year: EDITION.year } })) ??
         (await tx.awardEdition.create({ data: EDITION }));
 
-      for (const [gi, g] of GENRES.entries()) {
-        const category =
-          (await tx.awardCategory.findUnique({ where: { editionId_slug: { editionId: edition.id, slug: g.slug } } })) ??
-          (await tx.awardCategory.create({
-            data: { editionId: edition.id, slug: g.slug, nameEn: g.nameEn, nameAm: g.nameAm, descriptionEn: g.descriptionEn, icon: g.icon, sortOrder: (gi + 1) * 10, status: "PUBLISHED" },
-          }));
+      for (const [i, c] of CATEGORIES.entries()) {
+        if (await tx.awardCategory.findUnique({ where: { editionId_slug: { editionId: edition.id, slug: c.slug } }, select: { id: true } })) continue;
+        await tx.awardCategory.create({
+          data: { editionId: edition.id, slug: c.slug, nameEn: c.nameEn, nameAm: c.nameAm, descriptionEn: c.descriptionEn, icon: c.icon, sortOrder: (i + 1) * 10, status: "PUBLISHED" },
+        });
         count("AwardCategory", true);
-        for (const [hi, h] of g.honorees.entries()) {
-          const artist = ARTISTS.find((a) => a.slug === h.artist)!;
-          await tx.nominee.create({
-            data: {
-              categoryId: category.id,
-              artistId: artistIds[h.artist]!,
-              slug: `${EDITION.year}-${g.slug}-${h.artist}`,
-              displayNameEn: artist.nameEn,
-              displayNameAm: artist.nameAm,
-              workTitleEn: h.workTitleEn ?? null,
-              blurbEn: h.blurbEn,
-              sortOrder: (hi + 1) * 10,
-              status: "PUBLISHED",
-            },
-          });
-          count("Honoree", true);
-        }
       }
 
       for (const al of ALBUMS) {

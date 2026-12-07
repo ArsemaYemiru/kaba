@@ -13,6 +13,9 @@ import { getNewsPost } from "@/server/queries/news";
 import { JsonLd } from "@/components/site/json-ld";
 import { newsLd } from "@/lib/structured-data";
 
+/** Renders fully on the server before the first byte, like the [locale] layout (see its note). */
+export const instant = false;
+
 export async function generateMetadata({ params }: PageProps<"/[locale]/news/[slug]">): Promise<Metadata> {
   await connection();
   const { slug } = await params;

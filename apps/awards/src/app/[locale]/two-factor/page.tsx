@@ -5,6 +5,9 @@ import { AuthCard } from "@/components/auth/auth-card";
 import { TwoFactorForm } from "@/components/auth/forms";
 import { NO_INDEX, nextParam } from "@/components/auth/page-helpers";
 
+/** Renders fully on the server before the first byte, like the [locale] layout (see its note). */
+export const instant = false;
+
 export const metadata: Metadata = { title: "Two-step verification", ...NO_INDEX };
 
 

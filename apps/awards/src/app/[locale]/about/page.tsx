@@ -8,6 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { getSettings } from "@/server/queries/settings";
 
+/** Renders fully on the server before the first byte, like the [locale] layout (see its note). */
+export const instant = false;
+
 export const metadata: Metadata = {
   title: "About",
   description: "About Feta Awards: celebrating Ethiopian artists, genre by genre.",

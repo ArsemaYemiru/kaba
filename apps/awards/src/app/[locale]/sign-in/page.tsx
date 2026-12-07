@@ -8,6 +8,9 @@ import { FormMessage } from "@/components/auth/fields";
 import { NO_INDEX, nextParam } from "@/components/auth/page-helpers";
 import { getViewer } from "@/lib/authz";
 
+/** Renders fully on the server before the first byte, like the [locale] layout (see its note). */
+export const instant = false;
+
 export const metadata: Metadata = { title: "Staff sign in", ...NO_INDEX };
 
 

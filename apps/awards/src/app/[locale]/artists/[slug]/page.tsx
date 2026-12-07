@@ -25,6 +25,9 @@ import { RecognitionList } from "@/components/awards/recognition-list";
 import { JsonLd } from "@/components/site/json-ld";
 import { artistLd } from "@/lib/structured-data";
 
+/** Renders fully on the server before the first byte, like the [locale] layout (see its note). */
+export const instant = false;
+
 const WorksSchema = z.array(z.object({ title: z.string(), year: z.number().int().optional(), type: z.string().optional() })).catch([]);
 const SocialSchema = z.array(z.object({ platform: z.string(), url: z.string().url() })).catch([]);
 

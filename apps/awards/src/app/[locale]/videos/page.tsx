@@ -9,6 +9,9 @@ import { listEditions } from "@/server/queries/awards";
 import { listVideos, VIDEO_TYPES, VideoFiltersSchema } from "@/server/queries/videos";
 import { withParams } from "@/components/site/filter-chips";
 
+/** Renders fully on the server before the first byte, like the [locale] layout (see its note). */
+export const instant = false;
+
 export const metadata: Metadata = {
   title: "Videos",
   description: "Awards night, red carpet, performances, acceptance speeches and interviews from Feta Awards.",

@@ -2,10 +2,10 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { formatYearsActive } from "@/lib/years";
-import { CategorySchema, EditionSchema, HonoreeSchema } from "@/schemas/admin/awards";
+import { CategorySchema, EditionSchema } from "@/schemas/admin/awards";
 import { AlbumSchema, ArtistSchema, NewsSchema } from "@/schemas/admin/content";
 import { NEWS } from "../../prisma/seed/content";
-import { ALBUMS, ARTISTS, EDITION, GENRES, SHOWCASE_NEWS } from "../../prisma/seed/showcase";
+import { ALBUMS, ARTISTS, CATEGORIES, EDITION, SHOWCASE_NEWS } from "../../prisma/seed/showcase";
 
 const seed = readFileSync(path.resolve(__dirname, "../../prisma/seed.ts"), "utf8");
 
@@ -38,20 +38,21 @@ describe("showcase content passes the admin forms", () => {
     for (const a of ARTISTS) expect(formatYearsActive(a.yearsActive) ?? "", a.slug).not.toMatch(/present/i);
   });
 
-  it("edition, genres and honorees", () => {
+  it("edition and the twelve categories", () => {
     expect(EditionSchema.safeParse(EDITION).success).toBe(true);
-    const slugs = new Set(ARTISTS.map((a) => a.slug));
-    for (const g of GENRES) {
-      const c = CategorySchema.safeParse({ ...g, editionId: "e", status: "PUBLISHED" });
-      expect(c.success, `${g.slug}: ${c.error?.message}`).toBe(true);
-      expect(new Set(g.honorees.map((h) => h.artist)).size, g.slug).toBe(g.honorees.length);
-      for (const h of g.honorees) {
-        expect(slugs.has(h.artist), h.artist).toBe(true);
-        expect(ARTISTS.find((a) => a.slug === h.artist)!.status, `${h.artist} must be published to be honored`).toBe("PUBLISHED");
-        const r = HonoreeSchema.safeParse({ ...h, categoryId: "c", artistId: "a", slug: `${EDITION.year}-${g.slug}-${h.artist}`, status: "PUBLISHED" });
-        expect(r.success, `${h.artist}: ${r.error?.message}`).toBe(true);
-      }
+    expect(CATEGORIES).toHaveLength(12);
+    expect(new Set(CATEGORIES.map((c) => c.slug)).size).toBe(12);
+    for (const c of CATEGORIES) {
+      const r = CategorySchema.safeParse({ ...c, editionId: "e", status: "PUBLISHED" });
+      expect(r.success, `${c.slug}: ${r.error?.message}`).toBe(true);
     }
+  });
+
+  it("the categories migration keeps exactly the seeded categories", () => {
+    const sql = readFileSync(path.resolve(__dirname, "../../prisma/migrations/20261204120000_feta_award_categories/migration.sql"), "utf8");
+    const kept = sql.match(/slug NOT IN \(([^)]*)\)/)![1]!.match(/'([^']+)'/g)!.map((v) => v.slice(1, -1));
+    expect(kept).toEqual(CATEGORIES.map((c) => c.slug));
+    for (const c of CATEGORIES) expect(sql).toContain(`('${c.slug}', '${c.nameEn}'`);
   });
 
   it("albums and news", () => {

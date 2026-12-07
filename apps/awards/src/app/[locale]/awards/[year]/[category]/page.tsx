@@ -13,6 +13,9 @@ import { SectionHeading } from "@/components/site/section-heading";
 import { Link } from "@/i18n/navigation";
 import { getCategory, getEdition } from "@/server/queries/awards";
 
+/** Renders fully on the server before the first byte, like the [locale] layout (see its note). */
+export const instant = false;
+
 export async function generateMetadata({ params }: PageProps<"/[locale]/awards/[year]/[category]">): Promise<Metadata> {
   await connection();
   const { year, category } = await params;

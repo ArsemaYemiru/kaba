@@ -8,6 +8,9 @@ import { PageHeader } from "@/components/site/section-heading";
 import { Link } from "@/i18n/navigation";
 import { listEditions } from "@/server/queries/awards";
 
+/** Renders fully on the server before the first byte, like the [locale] layout (see its note). */
+export const instant = false;
+
 export const metadata: Metadata = { title: "Archive", description: "Every edition of Feta Awards.", alternates: { canonical: "/awards/archive" } };
 
 

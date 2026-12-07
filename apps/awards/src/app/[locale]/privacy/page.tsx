@@ -4,6 +4,9 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CmsPage } from "@/components/site/cms-page";
 import { getSettings } from "@/server/queries/settings";
 
+/** Renders fully on the server before the first byte, like the [locale] layout (see its note). */
+export const instant = false;
+
 export const metadata: Metadata = { title: "Privacy", description: "How Feta Awards collects and uses your information.", alternates: { canonical: "/privacy" } };
 
 
