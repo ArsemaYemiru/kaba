@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
 import { Trophy } from "lucide-react";
 import type { Metadata } from "next";
 import { shareImage } from "@/lib/seo";
@@ -5,12 +7,15 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ComingSoon } from "@/components/brand/coming-soon";
-import { CategoryGrid } from "@/components/awards/category-grid";
+import { GenreScroller } from "@/components/awards/genre-scroller";
 import { KeyDates } from "@/components/awards/key-dates";
-import { PageHeader, SectionHeading } from "@/components/site/section-heading";
+import { SectionHeading } from "@/components/site/section-heading";
 import { getEdition } from "@/server/queries/awards";
 import { JsonLd } from "@/components/site/json-ld";
 import { eventLd } from "@/lib/structured-data";
+
+/** Renders fully on the server before the first byte, like the [locale] layout (see its note). */
+export const instant = false;
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/awards/[year]">): Promise<Metadata> {
   await connection();
@@ -25,7 +30,11 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/awards/[
   };
 }
 
-/** An edition: its genre categories and how many artists each honors. */
+/** The trophy model, if one has been added at public/models/trophy.glb (else the page shows the Feta emblem). */
+const TROPHY = "/models/trophy.glb";
+const trophyUrl = () => (existsSync(path.join(process.cwd(), "public", TROPHY)) ? TROPHY : null);
+
+/** An edition: its genres floating past the pinned trophy, then the awards night details. */
 export default async function EditionPage({ params }: PageProps<"/[locale]/awards/[year]">) {
   await connection();
   const { locale, year } = await params;
@@ -33,33 +42,45 @@ export default async function EditionPage({ params }: PageProps<"/[locale]/award
   const data = await getEdition(year);
   if (!data) notFound();
   const { edition, categories, honorees } = data;
-  const t = await getTranslations("awards");
+  const [t, tc, th] = await Promise.all([getTranslations("awards"), getTranslations("category"), getTranslations("home")]);
   const am = locale === "am";
 
   return (
     <>
       {eventLd(edition) ? <JsonLd data={eventLd(edition)} /> : null}
-      <PageHeader kicker={t("title")} title={(am && edition.nameAm) || edition.nameEn} titleAm={am ? undefined : (edition.nameAm ?? undefined)}>
-        <p className="mt-5 text-sm text-muted-foreground">
-          {t("genreCount", { count: categories.length })} · {t("honoreeCount", { count: honorees })}
-        </p>
-      </PageHeader>
-      <div className="mx-auto max-w-7xl space-y-14 px-4 py-10 sm:px-6 sm:py-12">
-        {categories.length ? (
-          <section aria-labelledby="categories-title">
-            <SectionHeading id="categories-title" title={t("categories")} />
-            <CategoryGrid editionSlug={edition.slug} categories={categories} />
-          </section>
-        ) : (
+      {/* No visible header: the trophy and genres are the page. The title stays for screen readers and outlines. */}
+      <h1 className="sr-only">
+        {(am && edition.nameAm) || edition.nameEn}: {t("genreCount", { count: categories.length })}, {t("honoreeCount", { count: honorees })}
+      </h1>
+      {categories.length ? (
+        <GenreScroller
+          title={t("categories")}
+          viewLabel={th("viewCategory")}
+          dragHint={t("dragTrophy")}
+          modelUrl={trophyUrl()}
+          genres={categories.map((c) => ({
+            id: c.id,
+            name: (am && c.nameAm) || c.nameEn,
+            subName: am ? (c.nameAm ? c.nameEn : null) : c.nameAm,
+            description: (am && c.descriptionAm) || c.descriptionEn,
+            icon: c.icon,
+            countLabel: tc("honorees", { count: c._count.nominees }),
+            href: `/awards/${edition.slug}/${c.slug}`,
+          }))}
+        />
+      ) : (
+        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12">
           <ComingSoon icon={Trophy} label={t("title")} title={t("noGenres")} />
-        )}
-        {edition.ceremonyAt || edition.venue ? (
+        </div>
+      )}
+      {edition.ceremonyAt || edition.venue ? (
+        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
           <section aria-labelledby="dates-title">
             <SectionHeading id="dates-title" title={t("keyDates")} />
             <KeyDates edition={edition} />
           </section>
-        ) : null}
-      </div>
+        </div>
+      ) : null}
     </>
   );
 }

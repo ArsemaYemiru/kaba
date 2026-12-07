@@ -115,6 +115,7 @@
   --font-display: var(--font-unbounded), var(--font-noto-ethiopic), ui-sans-serif, system-ui, sans-serif;
   --font-ethiopic: var(--font-noto-ethiopic), var(--font-inter), ui-sans-serif, sans-serif;
   --font-heading: var(--font-display);
+  --font-editorial: var(--font-playfair), var(--font-noto-ethiopic), Georgia, serif;
 
   /* Fluid type scale (spec §3.3) */
   --text-hero: clamp(3.5rem, 2.2rem + 6.5vw, 6rem);
@@ -278,6 +279,27 @@
   .reveal[data-reveal="pending"] {
     opacity: 0;
     transform: translateY(18px);
+  }
+}
+
+/* Genres floating past the trophy (see components/awards/genre-scroller.tsx).
+   --e: 0 hidden → 1 centred; --p: -1 above centre … 1 below; --dir: -1 left card, 1 right card.
+   Set only once JS has turned the section on, and never under reduced motion. */
+@layer utilities {
+  [data-anim="on"] .genre-card {
+    --e: 0;
+    --p: 1;
+    opacity: var(--e);
+    transform: translate3d(calc((1 - var(--e)) * var(--dir, -1) * 96px), calc(var(--p) * 36px), 0) scale(calc(0.9 + var(--e) * 0.1));
+    filter: blur(calc((1 - var(--e)) * 6px));
+    will-change: opacity, transform;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-anim="on"] .genre-card {
+    opacity: 1;
+    transform: none;
+    filter: none;
   }
 }
 

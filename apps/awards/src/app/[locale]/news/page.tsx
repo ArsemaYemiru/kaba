@@ -10,6 +10,9 @@ import { Link } from "@/i18n/navigation";
 import { gradientFor } from "@/lib/gradient";
 import { listNews } from "@/server/queries/news";
 
+/** Renders fully on the server before the first byte, like the [locale] layout (see its note). */
+export const instant = false;
+
 export const metadata: Metadata = { title: "News", description: "The latest from Feta Awards.", alternates: { canonical: "/news" } };
 
 

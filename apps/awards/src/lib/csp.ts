@@ -27,7 +27,8 @@ export function contentSecurityPolicy(frameAncestors: "'self'" | "'none'" = "'se
     `img-src ${list("'self'", "data:", "blob:", "https://i.ytimg.com", r2)}`,
     `media-src ${list("'self'", "blob:", r2)}`,
     "font-src 'self' data:",
-    `connect-src ${list("'self'", "https://*.r2.cloudflarestorage.com", analytics, dev && "ws: wss:")}`,
+    // blob: lets the 3D trophy (GLTFLoader) read the textures embedded in its .glb.
+    `connect-src ${list("'self'", "blob:", "https://*.r2.cloudflarestorage.com", analytics, dev && "ws: wss:")}`,
     "frame-src https://www.youtube-nocookie.com https://www.youtube.com",
     "worker-src 'self' blob:",
     "manifest-src 'self'",

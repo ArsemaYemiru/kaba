@@ -15,6 +15,9 @@ import { toArtistCardProps } from "@/lib/artist-display";
 import { cn } from "@/lib/utils";
 import { ArtistFiltersSchema, CATEGORIES, legendArtists, listArtists } from "@/server/queries/artists";
 
+/** Renders fully on the server before the first byte, like the [locale] layout (see its note). */
+export const instant = false;
+
 export const metadata: Metadata = {
   title: "Ethiopian artists",
   description: "The faces and voices of Ethiopian music, comedy, film and media, from the legends of the golden age to today's stars.",

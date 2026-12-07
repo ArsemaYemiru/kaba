@@ -1,4 +1,4 @@
-import { Inter, Noto_Sans_Ethiopic, Unbounded } from "next/font/google";
+import { Inter, Noto_Sans_Ethiopic, Playfair_Display, Unbounded } from "next/font/google";
 
 export const inter = Inter({
   subsets: ["latin"],
@@ -20,4 +20,13 @@ export const ethiopic = Noto_Sans_Ethiopic({
   display: "swap",
 });
 
-export const fontVariables = `${inter.variable} ${unbounded.variable} ${ethiopic.variable}`;
+/** Editorial serif for the home page headlines (italic for kickers). */
+export const playfair = Playfair_Display({
+  subsets: ["latin"],
+  weight: ["600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-playfair",
+  display: "swap",
+});
+
+export const fontVariables = `${inter.variable} ${unbounded.variable} ${ethiopic.variable} ${playfair.variable}`;

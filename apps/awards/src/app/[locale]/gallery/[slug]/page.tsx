@@ -9,6 +9,9 @@ import { PageHeader } from "@/components/site/section-heading";
 import { Link } from "@/i18n/navigation";
 import { getAlbum } from "@/server/queries/gallery";
 
+/** Renders fully on the server before the first byte, like the [locale] layout (see its note). */
+export const instant = false;
+
 export async function generateMetadata({ params }: PageProps<"/[locale]/gallery/[slug]">): Promise<Metadata> {
   await connection();
   const { slug } = await params;

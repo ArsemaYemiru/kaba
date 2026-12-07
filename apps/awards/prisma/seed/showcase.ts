@@ -1,6 +1,6 @@
 /**
  * Starter content for the live site: the first artists, the 2026 edition with its
- * genres and honorees, a gallery album and news. Seeded once (see seedShowcase in
+ * twelve award categories, a gallery album and news. Seeded once (see seedShowcase in
  * ../seed.ts); after that everything is edited in the admin, photos included.
  * No invented dates, venues, prizes, YouTube links or social accounts.
  */
@@ -333,84 +333,26 @@ export const EDITION = {
   status: "PUBLISHED" as const, // "Announced". Date, venue and broadcast partner are left for the admin.
 };
 
-export type SeedGenre = {
-  slug: string;
-  nameEn: string;
-  nameAm: string;
-  descriptionEn: string;
-  icon: string;
-  honorees: { artist: string; workTitleEn?: string; blurbEn: string }[];
-};
+/**
+ * The Feta Awards categories. Only these exist (the 20261204120000_feta_award_categories
+ * migration removed the earlier genres). They start empty: place artists in each one
+ * from its page in the admin ("Add artists to this genre").
+ */
+export type SeedCategory = { slug: string; nameEn: string; nameAm: string; descriptionEn: string; icon: string };
 
-export const GENRES: SeedGenre[] = [
-  {
-    slug: "modern-pop",
-    nameEn: "Modern Pop",
-    nameAm: "ዘመናዊ ፖፕ",
-    descriptionEn: "Voices carrying Ethiopian melody into contemporary pop, from Tizita to R&B-infused ballads.",
-    icon: "mic-vocal",
-    honorees: [
-      { artist: "dagmawit-tsehaye", workTitleEn: "Werk", blurbEn: "For a soulful voice that took her from Ethiopian Idol winner to international stages, and albums that pair classic Amharic and Oromo melodies with modern arrangements." },
-      { artist: "mesay-tefera", workTitleEn: "Yeliben", blurbEn: "For emotive songwriting that weaves traditional Ethiopian scales with R&B and soul, crowned by his 2024 album Yeliben." },
-      { artist: "mastewal-eyayu", workTitleEn: "Enzira", blurbEn: "For bridging ancient Ethiopian melodies and contemporary production, from his reimagining of \"Hagere Sew Atash Woy\" to his debut album Enzira." },
-      { artist: "kassahun-eshetu", workTitleEn: "Yihun", blurbEn: "For a breakout run of traditional and modern releases, led by the album Yihun and the hit \"Twist Ena Fiker\"." },
-      { artist: "fitsum-t", workTitleEn: "Addis Aba", blurbEn: "For a decade of melodic, uplifting Amharic pop that has connected the diaspora with home since \"Addis Aba\"." },
-      { artist: "mamila-lukas", workTitleEn: "Zago", blurbEn: "For energetic songs that bring Wolayta and southern Ethiopian traditions into modern pop." },
-    ],
-  },
-  {
-    slug: "reggae-and-hip-hop",
-    nameEn: "Reggae & Hip-Hop",
-    nameAm: "ሬጌ እና ሂፕ ሆፕ",
-    descriptionEn: "Artists fusing reggae, dancehall, Afrobeat and hip-hop with Ethiopian rhythm and lyricism.",
-    icon: "disc-3",
-    honorees: [
-      { artist: "abdu-kiar", workTitleEn: "Merkato Sefere", blurbEn: "For pioneering a fusion of reggae, hip-hop and Ethiopian music, and for the sharp Amharic lyricism of landmark albums from Merkato Sefere to Tikur Anbessa." },
-      { artist: "tadele-roba", workTitleEn: "Ethiopia Tikdem", blurbEn: "For three decades of socially conscious songs that blend contemporary grooves with Ethiopian rhythm, and for mentoring new artists through LaLa Production." },
-    ],
-  },
-  {
-    slug: "ethio-jazz-and-instrumental",
-    nameEn: "Ethio-Jazz & Instrumental",
-    nameAm: "ኢትዮ-ጃዝ",
-    descriptionEn: "The players and arrangers behind Ethiopia's instrumental sound.",
-    icon: "music",
-    honorees: [
-      { artist: "dawit-yifru", workTitleEn: "Roha Band", blurbEn: "For six decades at the keyboard and the arranger's desk, co-founding the Roha, Dahlak and Venus bands and shaping more than 250 albums of Ethiopia's golden era." },
-    ],
-  },
-  {
-    slug: "producers-and-composers",
-    nameEn: "Producers & Composers",
-    nameAm: "ፕሮዲውሰሮች እና አቀናባሪዎች",
-    descriptionEn: "The composers, arrangers and producers who write and build the songs behind the stars.",
-    icon: "album",
-    honorees: [
-      { artist: "kamuzu-kassa", workTitleEn: "Aroge Arada", blurbEn: "For composing and arranging more than 2,000 songs at Shakura Studio for many of Ethiopia's leading voices." },
-    ],
-  },
-  {
-    slug: "film-and-television",
-    nameEn: "Film & Television",
-    nameAm: "ፊልም እና ቴሌቪዥን",
-    descriptionEn: "Actors, directors and creators of Ethiopian cinema, television, theater and radio drama.",
-    icon: "clapperboard",
-    honorees: [
-      { artist: "solomon-bogale", workTitleEn: "Sew Le Sew", blurbEn: "For leading roles in more than 50 films and hit dramas like Sew Le Sew and Zemen, and for his charity work through Hibret Lebego." },
-      { artist: "serawit-fikre", workTitleEn: "Hiroshima", blurbEn: "For a career spanning radio drama, television, landmark commercials and award-winning films such as Hiroshima." },
-      { artist: "roman-ayele", blurbEn: "For her work on screen and behind the camera as an assistant director and costume designer in Ethiopian film." },
-    ],
-  },
-  {
-    slug: "visual-arts",
-    nameEn: "Visual Arts",
-    nameAm: "የእይታ ጥበብ",
-    descriptionEn: "Painters, sculptors and visual artists.",
-    icon: "sparkles",
-    honorees: [
-      { artist: "million-birhane", blurbEn: "For colorful paintings and sewn textile sculptures that explore memory, spirituality and daily life in Merkato." },
-    ],
-  },
+export const CATEGORIES: SeedCategory[] = [
+  { slug: "lifetime-achievement-award", nameEn: "Lifetime Achievement Award", nameAm: "የዕድሜ ልክ ስኬት ሽልማት", icon: "trophy", descriptionEn: "Honoring an artist whose life's work has shaped Ethiopian music and art." },
+  { slug: "ultimate-icon-award", nameEn: "Ultimate Icon Award", nameAm: "የዘመኑ ተምሳሌት ሽልማት", icon: "crown", descriptionEn: "Honoring an artist whose name and influence define an era." },
+  { slug: "humanitarian-award", nameEn: "Humanitarian Award", nameAm: "የሰብአዊነት ሽልማት", icon: "users", descriptionEn: "Honoring an artist who uses their voice and platform to serve others." },
+  { slug: "best-composer-of-the-century", nameEn: "Best Composer of the Century", nameAm: "የክፍለ ዘመኑ ምርጥ አቀናባሪ", icon: "music", descriptionEn: "Honoring the composer whose melodies have defined generations." },
+  { slug: "best-poet-and-melody", nameEn: "Best Poet and Melody", nameAm: "ምርጥ ግጥምና ዜማ", icon: "mic-vocal", descriptionEn: "Honoring the writers of the lyrics and melodies behind Ethiopia's songs." },
+  { slug: "best-director", nameEn: "Best Director", nameAm: "ምርጥ ዳይሬክተር", icon: "clapperboard", descriptionEn: "Honoring excellence in directing film, television and stage." },
+  { slug: "best-cinematographer", nameEn: "Best Cinematographer", nameAm: "ምርጥ ሲኒማቶግራፈር", icon: "camera", descriptionEn: "Honoring excellence in cinematography." },
+  { slug: "best-choreographer", nameEn: "Best Choreographer", nameAm: "ምርጥ ኮሪዮግራፈር", icon: "sparkles", descriptionEn: "Honoring excellence in choreography and dance." },
+  { slug: "best-set-designer", nameEn: "Best Set Designer", nameAm: "ምርጥ የመድረክ ዲዛይነር", icon: "film", descriptionEn: "Honoring excellence in set and production design." },
+  { slug: "best-makeup-and-costume", nameEn: "Best Makeup and Costume", nameAm: "ምርጥ ሜካፕና አልባሳት", icon: "star", descriptionEn: "Honoring excellence in makeup and costume design." },
+  { slug: "album-of-the-year", nameEn: "Album of the Year", nameAm: "የዓመቱ ምርጥ አልበም", icon: "album", descriptionEn: "Honoring the album of the year." },
+  { slug: "best-new-artist", nameEn: "Best New Artist", nameAm: "ምርጥ አዲስ አርቲስት", icon: "award", descriptionEn: "Honoring the most promising artist to emerge this year." },
 ];
 
 /* ─────────────── Gallery ─────────────── */
@@ -431,20 +373,26 @@ export const ALBUMS = [
 
 export const SHOWCASE_NEWS = [
   {
-    slug: "introducing-the-feta-awards-2026-honorees",
-    title: "Introducing the Feta Awards 2026 honorees",
-    excerpt: "Fourteen artists across six genres, from Modern Pop to Visual Arts, are recognized in the 2026 edition.",
-    tags: ["announcement", "honorees"],
+    slug: "feta-awards-2026-categories",
+    title: "Feta Awards 2026: the twelve categories",
+    excerpt: "From the Lifetime Achievement Award to Best New Artist, these are the categories of the 2026 edition.",
+    tags: ["announcement", "categories"],
     featured: false,
     edition: true,
-    body: `<p>The 2026 edition of Feta Awards recognizes fourteen artists across six genres. Every artist in a genre is honored equally: open a genre to read each citation and the work it celebrates.</p>
+    body: `<p>The 2026 edition of Feta Awards recognizes artists in twelve categories:</p>
 <ul>
-<li><a href="/awards/2026/modern-pop">Modern Pop</a>: Dagmawit Tsehaye, Mesay Tefera, Mastewal Eyayu, Kassahun Eshetu, Fitsum T and Mamila Lukas.</li>
-<li><a href="/awards/2026/reggae-and-hip-hop">Reggae &amp; Hip-Hop</a>: Abdu Kiar and Tadele Roba.</li>
-<li><a href="/awards/2026/ethio-jazz-and-instrumental">Ethio-Jazz &amp; Instrumental</a>: Dawit Yifru.</li>
-<li><a href="/awards/2026/producers-and-composers">Producers &amp; Composers</a>: Kamuzu Kassa.</li>
-<li><a href="/awards/2026/film-and-television">Film &amp; Television</a>: Solomon Bogale, Serawit Fikre and Roman Ayele.</li>
-<li><a href="/awards/2026/visual-arts">Visual Arts</a>: Million Birhane.</li>
+<li><a href="/awards/2026/lifetime-achievement-award">Lifetime Achievement Award</a></li>
+<li><a href="/awards/2026/ultimate-icon-award">Ultimate Icon Award</a></li>
+<li><a href="/awards/2026/humanitarian-award">Humanitarian Award</a></li>
+<li><a href="/awards/2026/best-composer-of-the-century">Best Composer of the Century</a></li>
+<li><a href="/awards/2026/best-poet-and-melody">Best Poet and Melody</a></li>
+<li><a href="/awards/2026/best-director">Best Director</a></li>
+<li><a href="/awards/2026/best-cinematographer">Best Cinematographer</a></li>
+<li><a href="/awards/2026/best-choreographer">Best Choreographer</a></li>
+<li><a href="/awards/2026/best-set-designer">Best Set Designer</a></li>
+<li><a href="/awards/2026/best-makeup-and-costume">Best Makeup and Costume</a></li>
+<li><a href="/awards/2026/album-of-the-year">Album of the Year</a></li>
+<li><a href="/awards/2026/best-new-artist">Best New Artist</a></li>
 </ul>`,
   },
   {

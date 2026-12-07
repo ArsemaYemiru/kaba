@@ -4,21 +4,20 @@ import { ArrowRight, Trophy } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ComingSoon } from "@/components/brand/coming-soon";
 import { Reveal } from "@/components/brand/reveal";
-import { SpotlightHero } from "@/components/brand/spotlight-hero";
 import { Ticker } from "@/components/brand/ticker";
-import { CategoryGrid } from "@/components/awards/category-grid";
 import { HonoreeCard } from "@/components/awards/honoree-card";
 import { KeyDates } from "@/components/awards/key-dates";
-import { ArtistCarousel } from "@/components/site/artist-carousel";
+import { ArtistSpotlight } from "@/components/home/artist-spotlight";
+import { CategoryLedger } from "@/components/home/category-ledger";
+import { Band, EditorialHeading } from "@/components/home/editorial-heading";
+import { EditorialHero } from "@/components/home/editorial-hero";
+import { NewsSpread } from "@/components/home/news-spread";
 import { MasonryGallery } from "@/components/site/masonry-gallery";
 import { MediaImage } from "@/components/site/media-image";
-import { NewsCard } from "@/components/site/news-card";
-import { SectionHeading } from "@/components/site/section-heading";
 import { VideoGrid } from "@/components/site/video-grid";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
-import { toArtistCardProps } from "@/lib/artist-display";
-import { artistsByIds, legendArtists } from "@/server/queries/artists";
+import { spotlightArtists } from "@/server/queries/artists";
 import { featuredHonorees, getCurrentEdition, getEdition } from "@/server/queries/awards";
 import { galleryStrip } from "@/server/queries/gallery";
 import { latestNews } from "@/server/queries/news";
@@ -27,7 +26,9 @@ import { highlightVideos } from "@/server/queries/videos";
 import { JsonLd } from "@/components/site/json-ld";
 import { eventLd, organizationLd } from "@/lib/structured-data";
 
-const section = "cv-auto mx-auto max-w-7xl px-4 pt-20 sm:px-6 sm:pt-24";
+/** Renders fully on the server before the first byte, like the [locale] layout (see its note). */
+export const instant = false;
+
 
 /**
  * Each section hydrates as its own task (React selective hydration), so one long
@@ -35,23 +36,22 @@ const section = "cv-auto mx-auto max-w-7xl px-4 pt-20 sm:px-6 sm:pt-24";
  */
 const Hydrate = ({ children }: { children: React.ReactNode }) => <Suspense fallback={null}>{children}</Suspense>;
 
-/** Home (A-76): the current edition's genres and honored artists, then artists, videos, gallery and news. */
+/** Home (editorial edition): hero, the edition's categories ledger, featured honorees, artists spotlight, news, videos, gallery. */
 export default async function HomePage({ params }: PageProps<"/[locale]">) {
   await connection();
   const { locale } = await params;
   setRequestLocale(locale);
 
   const [settings, edition] = await Promise.all([getSettings(), getCurrentEdition()]);
-  const [t, th, ta, tg, tnews, full, featured, featuredArtists, legends, videos, strip, news] = await Promise.all([
+  const [t, th, ta, tg, tc, full, featured, spotlight, videos, strip, news] = await Promise.all([
     getTranslations("home"),
     getTranslations("hero"),
     getTranslations("artist"),
     getTranslations("gallery"),
-    getTranslations("news"),
+    getTranslations("category"),
     edition ? getEdition(edition.slug) : null,
     edition ? featuredHonorees(settings.featured.nomineeIds) : [],
-    artistsByIds(settings.featured.artistIds),
-    legendArtists(),
+    spotlightArtists(settings.featured.artistIds),
     highlightVideos(6),
     galleryStrip(8),
     latestNews(3),
@@ -62,7 +62,6 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const sponsors = settings.sponsors.filter((s) => settings.media[s.logoId]);
   const categories = full?.categories ?? [];
   const honorees = full?.honorees ?? 0;
-  const artistRail = featuredArtists.length ? featuredArtists : legends;
   const am = locale === "am";
 
   const actions = edition ? (
@@ -84,36 +83,61 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
     </Button>
   );
 
-  const ticker = [
-    ...(edition ? [`${(am && edition.nameAm) || edition.nameEn} · ${t("honoringCount", { count: honorees })}`] : []),
-    ...settings.ticker,
-  ];
+  const stats = edition ? [t("categoryCount", { count: categories.length }), t("honoringCount", { count: honorees })] : [];
 
   return (
     <>
       <JsonLd data={organizationLd({ logoUrl: settings.branding.logoId ? settings.media[settings.branding.logoId]?.url : null, sameAs: Object.values(settings.social).filter((v): v is string => !!v), email: settings.contact.email })} />
       {edition && eventLd(edition) ? <JsonLd data={eventLd(edition)} /> : null}
-      <SpotlightHero
+      <EditorialHero
+        kicker={edition?.venue ? `${edition.venue} · ${edition.year}` : t("heroKicker", { year: edition?.year ?? "" }).trim()}
+        subKicker={edition ? (am && edition.nameAm) || edition.nameEn : undefined}
+        edition={edition ? t("heroEdition", { year: edition.year }) : undefined}
+        title={t("heroTitle")}
+        srTitle={`Feta Awards (ፈታ)${edition ? ` ${edition.year}` : ""}`}
         taglineEn={settings.hero.taglineEn}
         taglineAm={settings.hero.taglineAm}
-        year={edition?.year}
-        posterUrl={poster?.url}
-        posterBlur={poster?.blurDataUrl}
-        videoUrl={heroVideo?.url}
         actions={actions}
+        poster={poster}
+        videoUrl={heroVideo?.url}
+        frameCaption={edition ? `${edition.year} · ፈታ` : undefined}
+        stats={stats}
+        jump={edition && categories.length ? { href: "#awards", label: t("exploreCategories") } : undefined}
       />
-      {ticker.length ? <Ticker items={ticker} label={t("heroKicker", { year: edition?.year ?? "" })} /> : null}
+      {settings.ticker.length ? <Ticker items={settings.ticker} label={t("heroKicker", { year: edition?.year ?? "" })} /> : null}
 
       {!edition ? (
-        <section className={section}>
+        <Band>
           <ComingSoon icon={Trophy} label={t("comingSoon")} title={t("noEditionTitle")} body={t("noEditionBody")} />
-        </section>
-      ) : null}
+        </Band>
+      ) : categories.length ? (
+        <Hydrate>
+          <Band id="awards" labelledBy="categories-title" tone="surface">
+            <EditorialHeading id="categories-title" kicker={t("ledgerKicker")} title={t("ledgerTitle")} action={{ href: `/awards/${edition.slug}`, label: t("categoriesTitle") }} />
+            <CategoryLedger
+              viewLabel={t("viewCategory")}
+              categories={categories.map((c) => ({
+                id: c.id,
+                name: (am && c.nameAm) || c.nameEn,
+                subName: am ? (c.nameAm ? c.nameEn : null) : c.nameAm,
+                description: (am && c.descriptionAm) || c.descriptionEn,
+                icon: c.icon,
+                countLabel: tc("honorees", { count: c._count.nominees }),
+                href: `/awards/${edition.slug}/${c.slug}`,
+              }))}
+            />
+          </Band>
+        </Hydrate>
+      ) : (
+        <Band tone="surface">
+          <ComingSoon icon={Trophy} label={t("comingSoon")} title={t("genresSoonTitle")} body={t("genresSoonBody")} />
+        </Band>
+      )}
 
       {featured.length ? (
         <Hydrate>
-          <section aria-labelledby="featured-title" className={section}>
-            <SectionHeading id="featured-title" kicker={t("featuredKicker", { year: edition!.year })} title={t("featuredTitle")} />
+          <Band labelledBy="featured-title">
+            <EditorialHeading id="featured-title" kicker={t("featuredKicker", { year: edition!.year })} title={t("featuredTitle")} />
             <ul className="grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
               {featured.map((h, i) => (
                 <li key={h.id}>
@@ -123,77 +147,58 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
                 </li>
               ))}
             </ul>
-          </section>
+          </Band>
         </Hydrate>
-      ) : null}
-
-      {edition && categories.length ? (
-        <Hydrate>
-          <section aria-labelledby="categories-title" className={section}>
-            <SectionHeading id="categories-title" kicker={t("categoriesKicker", { year: edition.year })} title={t("categoriesTitle")} action={{ href: `/awards/${edition.slug}`, label: th("seeHonorees") }} />
-            <CategoryGrid editionSlug={edition.slug} categories={categories} />
-          </section>
-        </Hydrate>
-      ) : edition ? (
-        <section className={section}>
-          <ComingSoon icon={Trophy} label={t("comingSoon")} title={t("genresSoonTitle")} body={t("genresSoonBody")} />
-        </section>
       ) : null}
 
       {edition?.ceremonyAt ? (
         <Hydrate>
-          <section aria-labelledby="dates-title" className={section}>
-            <SectionHeading id="dates-title" title={t("datesTitle")} />
+          <Band labelledBy="dates-title" tone={featured.length ? "surface" : "bg"}>
+            <EditorialHeading id="dates-title" title={t("datesTitle")} />
             <KeyDates edition={edition} />
-          </section>
+          </Band>
         </Hydrate>
       ) : null}
 
-      {artistRail.length ? (
+      {spotlight.length ? (
         <Hydrate>
-        <section aria-labelledby="legends-title" className={section}>
-          <SectionHeading id="legends-title" kicker={featuredArtists.length ? t("artistsKicker") : t("legendsKicker")} title={featuredArtists.length ? t("artistsTitle") : t("legendsTitle")} action={{ href: "/artists", label: t("allArtists") }} />
-          <ArtistCarousel artists={artistRail.map((a) => toArtistCardProps(a, ta))} labels={{ prev: t("prev"), next: t("next"), region: featuredArtists.length ? t("artistsTitle") : t("legendsTitle") }} />
-        </section>
-        </Hydrate>
-      ) : null}
-
-      {videos.length ? (
-        <Hydrate>
-        <section aria-labelledby="videos-title" className={section}>
-          <SectionHeading id="videos-title" title={t("videosTitle")} action={{ href: "/videos", label: t("allVideos") }} />
-          <VideoGrid videos={videos} layout="row" />
-        </section>
-        </Hydrate>
-      ) : null}
-
-      {strip.length ? (
-        <Hydrate>
-        <section aria-labelledby="gallery-title" className={section}>
-          <SectionHeading id="gallery-title" title={t("galleryTitle")} action={{ href: "/gallery", label: t("openGallery") }} />
-          <MasonryGallery images={strip.map((s) => ({ ...s.media, id: s.id, caption: s.caption ?? s.media.caption, credit: s.media.credit ? tg("credit", { credit: s.media.credit }) : null }))} />
-        </section>
+          <Band id="artists" labelledBy="artists-title">
+            <EditorialHeading id="artists-title" kicker={t("artistsKicker")} title={t("artistsTitle")} action={{ href: "/artists", label: t("allArtists") }} />
+            <ArtistSpotlight artists={spotlight} am={am} labels={{ legend: ta("legend"), honoree: ta("honoree"), category: (c) => ta(`categories.${c}`) }} />
+          </Band>
         </Hydrate>
       ) : null}
 
       {news.length ? (
         <Hydrate>
-        <section aria-labelledby="news-title" className={section}>
-          <SectionHeading id="news-title" title={t("newsTitle")} action={{ href: "/news", label: t("allNews") }} />
-          <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {news.map((p) => (
-              <li key={p.slug}>
-                <NewsCard post={p} editionLabel={p.edition?.status === "PUBLISHED" ? tnews("edition", { year: p.edition.year }) : undefined} />
-              </li>
-            ))}
-          </ul>
-        </section>
+          <Band id="news" labelledBy="news-title" tone="surface">
+            <EditorialHeading id="news-title" kicker={t("newsKicker")} title={t("newsTitle")} action={{ href: "/news", label: t("allNews") }} />
+            <NewsSpread posts={news} am={am} fallbackTag={t("newsTag")} />
+          </Band>
+        </Hydrate>
+      ) : null}
+
+      {videos.length ? (
+        <Hydrate>
+          <Band labelledBy="videos-title">
+            <EditorialHeading id="videos-title" title={t("videosTitle")} action={{ href: "/videos", label: t("allVideos") }} />
+            <VideoGrid videos={videos} layout="row" />
+          </Band>
+        </Hydrate>
+      ) : null}
+
+      {strip.length ? (
+        <Hydrate>
+          <Band labelledBy="gallery-title" tone="surface">
+            <EditorialHeading id="gallery-title" title={t("galleryTitle")} action={{ href: "/gallery", label: t("openGallery") }} />
+            <MasonryGallery images={strip.map((s) => ({ ...s.media, id: s.id, caption: s.caption ?? s.media.caption, credit: s.media.credit ? tg("credit", { credit: s.media.credit }) : null }))} />
+          </Band>
         </Hydrate>
       ) : null}
 
       {sponsors.length ? (
         <Hydrate>
-        <section aria-labelledby="sponsors-title" className={section}>
+        <section aria-labelledby="sponsors-title" className="cv-auto mx-auto max-w-7xl px-4 py-16 sm:px-6 md:px-12">
           <h2 id="sponsors-title" className="text-center font-display text-xs font-bold tracking-[0.3em] text-muted-foreground uppercase">
             {t("sponsors")}
           </h2>

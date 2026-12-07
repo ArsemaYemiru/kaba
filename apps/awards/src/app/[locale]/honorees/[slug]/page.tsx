@@ -18,6 +18,9 @@ import { youtubeId } from "@/lib/youtube";
 import { getHonoree } from "@/server/queries/awards";
 import { honoreeVideos } from "@/server/queries/videos";
 
+/** Renders fully on the server before the first byte, like the [locale] layout (see its note). */
+export const instant = false;
+
 export async function generateMetadata({ params }: PageProps<"/[locale]/honorees/[slug]">): Promise<Metadata> {
   await connection();
   const { slug } = await params;
