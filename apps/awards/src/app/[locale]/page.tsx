@@ -92,6 +92,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       <EditorialHero
         kicker={edition?.venue ? `${edition.venue} · ${edition.year}` : t("heroKicker", { year: edition?.year ?? "" }).trim()}
         subKicker={edition ? (am && edition.nameAm) || edition.nameEn : undefined}
+        motto={{ am: t("slogan"), meaning: t("sloganMeaning") }}
         edition={edition ? t("heroEdition", { year: edition.year }) : undefined}
         title={t("heroTitle")}
         srTitle={`Feta Awards (ፈታ)${edition ? ` ${edition.year}` : ""}`}
