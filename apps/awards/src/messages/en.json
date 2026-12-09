@@ -129,6 +129,8 @@
     "genresSoonTitle": "Genres will be announced soon",
     "genresSoonBody": "This edition's genre categories and honored artists will appear here.",
     "heroTitle": "Feta Music Award",
+    "slogan": "ጥበብ አትዳኝም",
+    "sloganMeaning": "Art is not judged",
     "heroEdition": "The {year} Edition",
     "categoryCount": "{count, plural, one {# category} other {# categories}}",
     "exploreCategories": "Explore the categories",

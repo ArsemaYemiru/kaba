@@ -13,6 +13,7 @@ import type { MediaLite } from "@/server/queries/media";
 export function EditorialHero({
   kicker,
   subKicker,
+  motto,
   edition,
   title,
   srTitle,
@@ -27,6 +28,8 @@ export function EditorialHero({
 }: {
   kicker: string;
   subKicker?: string;
+  /** The Feta Awards slogan (Amharic), with its meaning in small type below. */
+  motto?: { am: string; meaning?: string };
   edition?: string;
   title: string;
   /** Read before the visible title, e.g. "Feta Awards (ፈታ) 2026". */
@@ -56,6 +59,15 @@ export function EditorialHero({
                 </>
               ) : null}
             </div>
+
+            {motto ? (
+              <p className="flex flex-col gap-1">
+                <span lang="am" className="text-2xl leading-tight font-semibold text-gold md:text-3xl">
+                  {motto.am}
+                </span>
+                {motto.meaning ? <span className="text-[0.6875rem] font-bold tracking-[0.2em] text-muted-foreground uppercase">{motto.meaning}</span> : null}
+              </p>
+            ) : null}
 
             <div className="flex flex-col gap-2">
               {edition ? <p className="font-editorial text-[1.625rem] leading-8 text-gold italic md:text-4xl md:leading-[2.75rem]">{edition}</p> : null}
